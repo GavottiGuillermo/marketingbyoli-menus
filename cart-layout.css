@@ -42,3 +42,14 @@
   max-height: none;
   overflow: visible;
 }
+
+.whatsapp-fallback {
+  display: block;
+  margin: 6px auto 0;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  font-size: 13px;
+  text-decoration: underline;
+}

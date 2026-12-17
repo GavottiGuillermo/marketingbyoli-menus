@@ -118,6 +118,7 @@ function renderCart() {
   $('delivery').textContent = formatMoney(config, totals.delivery);
   $('total').textContent = formatMoney(config, totals.total);
   $('checkoutButton').disabled = !items.length;
+  if (!items.length) $('whatsappFallback').hidden = true;
 }
 
 function render() {
@@ -182,7 +183,7 @@ function clearCheckoutError() {
   for (const field of [$('customerName'), $('address')]) field.removeAttribute('aria-invalid');
 }
 
-function checkout() {
+function checkout({ openApp }) {
   clearCheckoutError();
   const details = {
     name: $('customerName').value,
@@ -193,10 +194,14 @@ function checkout() {
   const error = validateCheckout(config, cart, details);
   if (error) { showCheckoutError(error); return; }
   const message = buildOrderMessage(config, cart, details);
-  const url = buildWhatsappUrl(config, message);
+  const url = buildWhatsappUrl(config, message, { openApp });
   if (!url) { showCheckoutError({ message: 'Este menú todavía no tiene un número de WhatsApp configurado.' }); return; }
-  window.open(url, '_blank', 'noopener,noreferrer');
-  showToast('WhatsApp se abrió con el mensaje. Revisalo y pulsá Enviar.');
+  if (openApp) {
+    $('whatsappFallback').hidden = false;
+    window.location.assign(url);
+  } else {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
 }
 
 function applyBranding() {
@@ -249,7 +254,9 @@ function bindEvents() {
     renderCart();
   }));
   for (const id of ['customerName', 'address']) $(id).addEventListener('input', clearCheckoutError);
-  $('checkoutButton').addEventListener('click', checkout);
+  const openApp = /Android/i.test(navigator.userAgent);
+  $('checkoutButton').addEventListener('click', () => checkout({ openApp }));
+  $('whatsappFallback').addEventListener('click', () => checkout({ openApp: false }));
 }
 
 function renderFatalError(error) {

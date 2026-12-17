@@ -219,7 +219,9 @@ export function buildOrderMessage(config, cart, details) {
   return lines.join('\n');
 }
 
-export function buildWhatsappUrl(config, message) {
+export function buildWhatsappUrl(config, message, { openApp = false } = {}) {
   const digits = normalizePhone(config.business.whatsapp);
-  return isValidPhone(digits) ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : null;
+  if (!isValidPhone(digits)) return null;
+  const text = encodeURIComponent(message);
+  return openApp ? `whatsapp://send?phone=${digits}&text=${text}` : `https://wa.me/${digits}?text=${text}`;
 }

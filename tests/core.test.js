@@ -86,7 +86,18 @@ test('genera una URL codificada sin afirmar que el pedido fue enviado', () => {
   assert.match(message, /¿Me confirman disponibilidad y total final\?/);
 });
 
+test('genera el enlace directo con el mismo pedido y el destinatario', () => {
+  const config = validateConfig(withPhone('+54 9 11 1234-5678'));
+  const message = '¡Hola!\nPedido de prueba & aclaraciones';
+  const url = new URL(buildWhatsappUrl(config, message, { openApp: true }));
+  assert.equal(url.protocol, 'whatsapp:');
+  assert.equal(url.hostname, 'send');
+  assert.equal(url.searchParams.get('phone'), '5491112345678');
+  assert.equal(url.searchParams.get('text'), message);
+});
+
 test('no genera enlace si falta un teléfono válido', () => {
   const config = validateConfig(withoutPhone());
   assert.equal(buildWhatsappUrl(config, 'hola'), null);
+  assert.equal(buildWhatsappUrl(config, 'hola', { openApp: true }), null);
 });
